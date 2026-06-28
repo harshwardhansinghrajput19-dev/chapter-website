@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Botany Chapter Schedule</title>
+    <style>
+        :root {
+            --bg: #f4f7f2;
+            --surface: #ffffff;
+            --border: #d5e0d0;
+            --text: #1f2d1a;
+            --muted: #5c6b55;
+            --accent: #2d6a4f;
+            --complete: #40916c;
+            --complete-bg: #e9f7ef;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px;
+            font-family: "Segoe UI", system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .page {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: 2rem;
+        }
+
+        .subtitle {
+            margin: 0;
+            color: var(--muted);
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .summary-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 16px;
+        }
+
+        .summary-card strong {
+            display: block;
+            font-size: 1.5rem;
+            color: var(--accent);
+        }
+
+        .summary-card span {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            box-shadow: 0 8px 24px rgba(31, 45, 26, 0.06);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1100px;
+        }
+
+        th,
+        td {
+            border-bottom: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        th:last-child,
+        td:last-child {
+            border-right: none;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background: #edf5ea;
+            padding: 14px 10px;
+            font-size: 0.85rem;
+            line-height: 1.3;
+        }
+
+        .date-col {
+            position: sticky;
+            left: 0;
+            z-index: 1;
+            min-width: 110px;
+            background: #f8fbf7;
+            font-weight: 600;
+        }
+
+        thead .date-col {
+            z-index: 3;
+            background: #edf5ea;
+        }
+
+        tbody td {
+            padding: 8px;
+        }
+
+        .complete-btn {
+            min-width: 92px;
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: #fff;
+            color: var(--text);
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .complete-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .complete-btn.is-complete {
+            background: var(--complete-bg);
+            border-color: var(--complete);
+            color: var(--complete);
+            font-weight: 600;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .actions button {
+            padding: 10px 16px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--surface);
+            cursor: pointer;
+        }
+
+        .actions button.primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header>
+            <h1>Botany Chapter Schedule</h1>
+            <p class="subtitle">1 June – 13 June 2026. Track daily chapter completion across all subjects. Progress is saved in your browser.</p>
+        </header>
+
+        <section class="summary" id="summary"></section>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="date-col">Date</th>
+                        <th>NPL3</th>
+                        <th>Molecular Biology</th>
+                        <th>Cell Biology</th>
+                        <th>Plant Physiology</th>
+                        <th>Bio Chem</th>
+                        <th>General Aptitude</th>
+                        <th>Evolution</th>
+                        <th>Ecology</th>
+                        <th>RDT</th>
+                        <th>Metabolism</th>
+                        <th>Development Biology</th>
+                    </tr>
+                </thead>
+                <tbody id="schedule-body"></tbody>
+            </table>
+        </div>
+
+        <div class="actions">
+            <button type="button" class="primary" id="mark-today">Mark today complete</button>
+            <button type="button" id="reset-progress">Reset all progress</button>
+        </div>
+    </div>
+
+    <script>
+        const subjects = [
+            "NPL3",
+            "Molecular Biology",
+            "Cell Biology",
+            "Plant Physiology",
+            "Bio Chem",
+            "General Aptitude",
+            "Evolution",
+            "Ecology",
+            "RDT",
+            "Metabolism",
+            "Development Biology"
+        ];
+
+        const startDate = new Date(2026, 5, 1);
+        const endDate = new Date(2026, 5, 13);
+        const totalDays = Math.floor((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
+        const storageKey = "botany-chapter-schedule-v1";
+
+        const scheduleBody = document.getElementById("schedule-body");
+        const summary = document.getElementById("summary");
+
+        function formatDate(date) {
+            const day = String(date.getDate()).padStart(2, "0");
+            const month = String(date.getMonth() + 1).padStart(2, "0");
+            const year = date.getFullYear();
+            return `${day}/${month}/${year}`;
+        }
+
+        function dateKey(date) {
+            return formatDate(date);
+        }
+
+        function loadProgress() {
+            try {
+                return JSON.parse(localStorage.getItem(storageKey)) || {};
+            } catch {
+                return {};
+            }
+        }
+
+        function saveProgress(progress) {
+            localStorage.setItem(storageKey, JSON.stringify(progress));
+        }
+
+        function cellId(dateStr, subject) {
+            return `${dateStr}::${subject}`;
+        }
+
+        function buildSchedule() {
+            scheduleBody.innerHTML = "";
+
+            for (let i = 0; i < totalDays; i += 1) {
+                const currentDate = new Date(startDate);
+                currentDate.setDate(startDate.getDate() + i);
+                const currentDateStr = dateKey(currentDate);
+
+                const row = document.createElement("tr");
+
+                const dateCell = document.createElement("td");
+                dateCell.className = "date-col";
+                dateCell.textContent = currentDateStr;
+                row.appendChild(dateCell);
+
+                subjects.forEach((subject) => {
+                    const cell = document.createElement("td");
+                    const button = document.createElement("button");
+                    button.type = "button";
+                    button.className = "complete-btn";
+                    button.dataset.date = currentDateStr;
+                    button.dataset.subject = subject;
+                    button.textContent = "Complete";
+                    button.addEventListener("click", () => toggleCell(button));
+                    cell.appendChild(button);
+                    row.appendChild(cell);
+                });
+
+                scheduleBody.appendChild(row);
+            }
+        }
+
+        function applyProgress(progress) {
+            document.querySelectorAll(".complete-btn").forEach((button) => {
+                const id = cellId(button.dataset.date, button.dataset.subject);
+                const isComplete = Boolean(progress[id]);
+                button.classList.toggle("is-complete", isComplete);
+                button.textContent = isComplete ? "Completed" : "Complete";
+            });
+            updateSummary(progress);
+        }
+
+        function toggleCell(button) {
+            const progress = loadProgress();
+            const id = cellId(button.dataset.date, button.dataset.subject);
+            progress[id] = !progress[id];
+            if (!progress[id]) {
+                delete progress[id];
+            }
+            saveProgress(progress);
+            applyProgress(progress);
+        }
+
+        function updateSummary(progress) {
+            const totalCells = totalDays * subjects.length;
+            const completedCells = Object.keys(progress).length;
+            const percent = totalCells ? Math.round((completedCells / totalCells) * 100) : 0;
+
+            const today = formatDate(new Date());
+            const todayCompleted = subjects.filter((subject) => progress[cellId(today, subject)]).length;
+
+            summary.innerHTML = `
+                <div class="summary-card">
+                    <strong>${completedCells}</strong>
+                    <span>Chapters completed</span>
+                </div>
+                <div class="summary-card">
+                    <strong>${percent}%</strong>
+                    <span>Overall progress</span>
+                </div>
+                <div class="summary-card">
+                    <strong>${todayCompleted}/${subjects.length}</strong>
+                    <span>Today's subjects done</span>
+                </div>
+                <div class="summary-card">
+                    <strong>${totalDays}</strong>
+                    <span>Days in schedule</span>
+                </div>
+            `;
+        }
+
+        document.getElementById("mark-today").addEventListener("click", () => {
+            const progress = loadProgress();
+            const today = formatDate(new Date());
+
+            subjects.forEach((subject) => {
+                progress[cellId(today, subject)] = true;
+            });
+
+            saveProgress(progress);
+            applyProgress(progress);
+        });
+
+        document.getElementById("reset-progress").addEventListener("click", () => {
+            const confirmed = window.confirm("Reset all chapter completion progress?");
+            if (!confirmed) {
+                return;
+            }
+            localStorage.removeItem(storageKey);
+            applyProgress({});
+        });
+
+        buildSchedule();
+        applyProgress(loadProgress());
+    </script>
+</body>
+</html>
